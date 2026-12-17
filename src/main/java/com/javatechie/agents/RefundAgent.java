@@ -16,10 +16,10 @@ public interface RefundAgent {
 
             {{orderDetails}}
 
-            Determine the current order status
+            Determine the exact order ID
             from the order information.
 
-            Use the refund tool to check
+            Use the refund tool with that ID to check
             whether this order is eligible for refund.
 
             Return only the refund decision

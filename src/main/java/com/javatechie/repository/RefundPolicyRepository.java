@@ -3,12 +3,10 @@ package com.javatechie.repository;
 import com.javatechie.model.RefundPolicy;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Optional;
+import java.util.List;
 
 public interface RefundPolicyRepository
-        extends JpaRepository<com.javatechie.model.RefundPolicy, Long> {
+        extends JpaRepository<RefundPolicy, Long> {
 
-    Optional<RefundPolicy> findByOrderStatus(
-            String orderStatus
-    );
+    List<RefundPolicy> findTop2ByOrderStatusIgnoreCase(String orderStatus);
 }

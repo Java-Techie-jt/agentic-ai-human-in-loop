@@ -1,6 +1,5 @@
 package com.javatechie.tool;
 
-import com.javatechie.model.OrderEntity;
 import com.javatechie.service.OrderService;
 import dev.langchain4j.agent.tool.Tool;
 import org.springframework.stereotype.Service;
@@ -8,23 +7,22 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderTools {
 
-    private OrderService orderService;;
+    private final OrderService orderService;
 
     public OrderTools(OrderService orderService) {
         this.orderService = orderService;
     }
 
     @Tool("Get the current status and delivery information for an order")
-    public OrderEntity getOrderStatus(String orderId) {
-        System.out.println("TOOL CALLED -> getOrderStatus(" + orderId + ")");
-        return orderService.getOrderStatus(orderId);
+    public String getOrderStatus(String orderId) {
+        return orderService.getOrderStatus(orderId)
+                .map(order -> """
+                        Order ID: %s
+                        Product: %s
+                        Status: %s
+                        Expected delivery: %s
+                        """.formatted(order.getOrderId(), order.getProductName(),
+                        order.getStatus(), order.getExpectedDelivery()))
+                .orElse("Order not found.");
     }
-
-    @Tool("Cancel an order")
-    public OrderEntity cancelOrder(String orderId) {
-        System.out.println("TOOL CALLED -> cancelOrder(" + orderId + ")");
-        return orderService.cancelOrder(orderId);
-    }
-
-
 }

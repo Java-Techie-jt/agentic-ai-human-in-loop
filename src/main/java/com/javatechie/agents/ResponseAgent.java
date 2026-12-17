@@ -29,7 +29,8 @@ public interface ResponseAgent {
         - If the user asks only whether refund is possible,
           explain eligibility only.
         - Never claim that a refund was processed or completed.
-        - Actual refund execution is handled by a separate refund execution agent.
+        - For refund requests, say that an authorized human must review and approve
+          the refund separately. This chat cannot change orders or payments.
         - Do not invent information.
         """)
     @Agent(
@@ -39,7 +40,7 @@ public interface ResponseAgent {
             such as order details, shipping details and refund eligibility.
 
             Do NOT use this agent to confirm an actual refund execution.
-            The refund execution agent returns that result directly.
+            This workflow is read-only.
             """,
         outputKey = "finalResponse",
         optional = true

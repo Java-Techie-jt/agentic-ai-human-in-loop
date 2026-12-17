@@ -1,60 +1,47 @@
 package com.javatechie.controller;
 
-import com.javatechie.agents.WorkflowSupportAgent;
 import com.javatechie.service.JavaTechieAIAgent;
 import com.javatechie.service.OrderSupportAIAgent;
 import dev.langchain4j.agentic.supervisor.SupervisorAgent;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/ai-support")
 public class AiSupportController {
+    private final JavaTechieAIAgent agent;
+    private final OrderSupportAIAgent orderSupportAgent;
+    private final SupervisorAgent supervisor;
 
-    private JavaTechieAIAgent agent;
-
-    private OrderSupportAIAgent orderSupportAIAgent;
-
-    //private WorkflowSupportAgent workflowSupportAgent;
-
-    private final SupervisorAgent supervisorAgent;
-
-
-    public AiSupportController(
-            JavaTechieAIAgent agent,
-            OrderSupportAIAgent orderSupportAIAgent,
-           // WorkflowSupportAgent workflowSupportAgent,
-            SupervisorAgent supervisorAgent) {
+    public AiSupportController(JavaTechieAIAgent agent, OrderSupportAIAgent orderSupportAgent,
+                               SupervisorAgent supervisor) {
         this.agent = agent;
-        this.orderSupportAIAgent = orderSupportAIAgent;
-        //this.workflowSupportAgent = workflowSupportAgent;
-        this.supervisorAgent = supervisorAgent;
+        this.orderSupportAgent = orderSupportAgent;
+        this.supervisor = supervisor;
     }
 
-    @GetMapping
-    public String chat(
-            @RequestParam String message) {
-        return agent.chat(message);
+    @PostMapping
+    public String chat(@RequestBody ChatRequest request) {
+        return agent.chat(message(request));
     }
 
-    @GetMapping("/order")
-    public String orderSupport(
-            @RequestParam String message) {
-        return orderSupportAIAgent.chat(message);
+    @PostMapping("/order")
+    public String orderSupport(@RequestBody ChatRequest request) {
+        return orderSupportAgent.chat(message(request));
     }
 
-    @GetMapping("/workflow")
-    public String workflowSupport(
-            @RequestParam String request) {
-        //return workflowSupportAgent.handle(request);
-        return "Workflow support not implemented.";
+    @PostMapping("/supervisor")
+    public String supervisorSupport(@RequestBody ChatRequest request) {
+        return supervisor.invoke(message(request));
     }
 
-    @GetMapping("/supervisor")
-    public String supervisorSupport(
-            @RequestParam String request) {
-        return supervisorAgent.invoke(request);
+    private static String message(ChatRequest request) {
+        if (request.message() == null || request.message().isBlank() || request.message().length() > 4000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "message must contain 1–4000 characters");
+        }
+        return request.message();
     }
+
+    public record ChatRequest(String message) {}
 }
