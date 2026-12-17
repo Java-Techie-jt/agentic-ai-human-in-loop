@@ -66,6 +66,11 @@
 			<artifactId>langchain4j-agentic</artifactId>
 			<version>1.21.0-beta31</version>
 		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>

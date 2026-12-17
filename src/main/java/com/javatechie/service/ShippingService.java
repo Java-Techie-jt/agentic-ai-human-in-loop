@@ -1,6 +1,9 @@
 package com.javatechie.service;
 
 import com.javatechie.model.ShipmentTracking;
+
+import java.util.List;
+import java.util.Optional;
 import com.javatechie.repository.ShipmentTrackingRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,15 +16,8 @@ public class ShippingService {
         this.repository = repository;
     }
 
-    public ShipmentTracking getTracking(String orderId) {
-
-        return repository.findByOrderId(orderId)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Shipment tracking not found for order: " + orderId
-                        )
-                );
+    public Optional<ShipmentTracking> getTracking(String orderId) {
+        List<ShipmentTracking> matches = repository.findTop2ByOrderId(orderId);
+        return matches.size() == 1 ? Optional.of(matches.getFirst()) : Optional.empty();
     }
-
-
 }
